@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Directory</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    padding:20px;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+input,select{
+    padding:10px;
+}
+
+#users{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:8px;
+    box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+</style>
+
+</head>
+<body>
+
+<h1>User Directory</h1>
+
+<div class="controls">
+
+<input
+id="search"
+type="text"
+placeholder="Search name or email">
+
+<select id="sort">
+<option value="az">Name A-Z</option>
+<option value="za">Name Z-A</option>
+</select>
+
+<select id="city">
+<option value="all">All Cities</option>
+</select>
+
+</div>
+
+<div id="users"></div>
+
+<script>
+
+let allUsers=[];
+
+const usersDiv=document.getElementById("users");
+const search=document.getElementById("search");
+const sort=document.getElementById("sort");
+const city=document.getElementById("city");
+
+async function fetchUsers(){
+
+    const response=await fetch(
+        "https://jsonplaceholder.typicode.com/users"
+    );
+
+    return response.json();
+
+}
+
+function displayUsers(users){
+
+    usersDiv.innerHTML=users.map(user=>`
+
+    <div class="card">
+
+        <h2>${user.name}</h2>
+
+        <p>${user.email}</p>
+
+        <p>${user.address.city}</p>
+
+        <p>${user.company.name}</p>
+
+    </div>
+
+    `).join("");
+
+}
+
+function updateDisplay(){
+
+    let filtered=[...allUsers];
+
+    const query=search.value.toLowerCase();
+
+    filtered=filtered.filter(user=>
+
+        user.name.toLowerCase().includes(query) ||
+
+        user.email.toLowerCase().includes(query)
+
+    );
+
+    if(city.value!=="all"){
+
+        filtered=filtered.filter(user=>
+
+            user.address.city===city.value
+
+        );
+
+    }
+
+    filtered.sort((a,b)=>{
+
+        if(sort.value==="az"){
+
+            return a.name.localeCompare(b.name);
+
+        }
+
+        return b.name.localeCompare(a.name);
+
+    });
+
+    displayUsers(filtered);
+
+}
+
+async function init(){
+
+    allUsers=await fetchUsers();
+
+    displayUsers(allUsers);
+
+    const cities=[
+        ...new Set(
+            allUsers.map(user=>user.address.city)
+        )
+    ];
+
+    cities.sort();
+
+    cities.forEach(c=>{
+
+        city.innerHTML+=
+        `<option value="${c}">${c}</option>`;
+
+    });
+
+    search.addEventListener("input",updateDisplay);
+
+    sort.addEventListener("change",updateDisplay);
+
+    city.addEventListener("change",updateDisplay);
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
