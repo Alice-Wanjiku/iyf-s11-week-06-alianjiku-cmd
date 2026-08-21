@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 ﻿# IYF S11 Week 06 - Asynchronous JavaScript
 
 This repository contains the Week 6 asynchronous JavaScript exercises for the IYF S11 course.
@@ -130,4 +130,3 @@ GitHub: https://github.com/alianjiku-cmd
 ## License
 
 This project was created for educational purposes as part of the IYF Software Engineering Program.
->>>>>>> 26fdad7719ebe1a3d4a4e007541454a260e2cbe7
